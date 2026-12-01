@@ -1,22 +1,22 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-// Blocks access to any route that requires login
-// If not logged in, redirects to /login
-const ProtectedRoute = ({ children }) => {
+// Blocks access to routes requiring authentication and optional specific roles
+const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
 
-  // While checking token / fetching user, show nothing (or a spinner)
   if (loading) {
     return <div style={{ textAlign: 'center', marginTop: '4rem' }}>Loading...</div>;
   }
 
-  // Not logged in → redirect to login
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // Logged in → render the protected page
+  if (roles && roles.length > 0 && !roles.includes(user.role)) {
+    return <Navigate to="/services" replace />;
+  }
+
   return children;
 };
 
